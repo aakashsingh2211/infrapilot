@@ -1,0 +1,62 @@
+# InfraPilot — quick start:
+#   cp .env.example .env    # set DB_PASS / DB_ROOT_PASS to strong values
+#   docker compose up -d
+#   open http://localhost:8080 and complete the installer
+services:
+  app:
+    build: .
+    image: infrapilot:latest
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment: &appenv
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_KEY: ${APP_KEY:-}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-infrapilot}
+      DB_USER: ${DB_USER:-infrapilot}
+      DB_PASS: ${DB_PASS:?Set DB_PASS in .env}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      INFRAPILOT_ADMIN_EMAIL: ${INFRAPILOT_ADMIN_EMAIL:-}
+      INFRAPILOT_ADMIN_PASSWORD: ${INFRAPILOT_ADMIN_PASSWORD:-}
+      INFRAPILOT_ORG: ${INFRAPILOT_ORG:-}
+      INFRAPILOT_TIMEZONE: ${INFRAPILOT_TIMEZONE:-UTC}
+    volumes:
+      - storage:/var/www/infrapilot/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    image: infrapilot:latest
+    restart: unless-stopped
+    command: php bin/monitor.php --loop --interval=30
+    healthcheck:
+      disable: true
+    environment: *appenv
+    volumes:
+      - storage:/var/www/infrapilot/storage
+    depends_on:
+      app:
+        condition: service_started
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-infrapilot}
+      MARIADB_USER: ${DB_USER:-infrapilot}
+      MARIADB_PASSWORD: ${DB_PASS:?Set DB_PASS in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?Set DB_ROOT_PASS in .env}
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  storage:
+  dbdata:

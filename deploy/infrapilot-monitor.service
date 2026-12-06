@@ -1,0 +1,21 @@
+# systemd alternative to cron: runs the scheduler continuously.
+#   cp deploy/infrapilot-monitor.service /etc/systemd/system/ && systemctl enable --now infrapilot-monitor
+[Unit]
+Description=InfraPilot monitoring scheduler
+After=network-online.target mariadb.service mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/infrapilot
+ExecStart=/usr/bin/php bin/monitor.php --loop --interval=30
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+AmbientCapabilities=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target

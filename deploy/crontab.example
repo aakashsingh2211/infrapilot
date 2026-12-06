@@ -1,0 +1,4 @@
+# /etc/cron.d/infrapilot — use EITHER this file OR the systemd service, not both.
+* * * * *  www-data  php /var/www/infrapilot/bin/monitor.php >> /var/www/infrapilot/storage/logs/monitor.log 2>&1
+0 7 * * *  www-data  php /var/www/infrapilot/bin/report.php daily >> /var/www/infrapilot/storage/logs/report.log 2>&1
+30 1 * * * www-data  php /var/www/infrapilot/bin/backup.php >> /var/www/infrapilot/storage/logs/backup.log 2>&1

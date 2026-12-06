@@ -1,0 +1,12 @@
+.git
+.github
+.env
+vendor
+tests
+storage/installed.lock
+storage/.app_key
+storage/logs/*.log
+storage/backups/*.gz
+screenshots
+docs/site
+.phpunit.cache
