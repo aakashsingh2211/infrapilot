@@ -29,7 +29,7 @@ jobs:
           cp -r site/* _site/
           cp screenshots/*.png _site/screenshots/
           cp public/assets/favicon.svg _site/favicon.svg
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
