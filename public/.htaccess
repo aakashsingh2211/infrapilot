@@ -1,0 +1,12 @@
+# Route every request that is not a real file to the front controller.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+Options -Indexes
+<FilesMatch "\.(env|ini|log|sql|sh|lock)$">
+    Require all denied
+</FilesMatch>

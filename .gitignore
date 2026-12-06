@@ -1,0 +1,24 @@
+# Secrets & local config — never commit
+.env
+.env.*
+!.env.example
+storage/.app_key
+storage/installed.lock
+storage/monitor.lock
+
+# Runtime data
+storage/logs/*
+!storage/logs/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
+
+# Dependencies & tooling
+vendor/
+composer.lock
+.phpunit.cache/
+.phpunit.result.cache
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
