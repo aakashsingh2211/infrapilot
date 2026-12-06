@@ -1,0 +1,13 @@
+parameters:
+    level: 5
+    paths:
+        - src
+        - bin
+        - public
+    bootstrapFiles:
+        - src/bootstrap.php
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # snmp_* functions exist only when ext-snmp is loaded (guarded by function_exists)
+        - '#Function snmp[0-9a-z_]* not found#'
+        - '#Constant SNMP_[A-Z_]+ not found#'

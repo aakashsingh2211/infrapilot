@@ -1,0 +1,41 @@
+{
+    "name": "infrapilot/infrapilot",
+    "description": "Open-source, self-hosted IT infrastructure monitoring platform built with PHP and MySQL.",
+    "type": "project",
+    "license": "MIT",
+    "keywords": ["monitoring", "infrastructure", "network-monitoring", "self-hosted", "sysadmin", "msp", "php", "mysql"],
+    "homepage": "https://github.com/aakashsingh2211/infrapilot",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-openssl": "*",
+        "ext-mbstring": "*",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-zlib": "*"
+    },
+    "suggest": {
+        "ext-snmp": "Native SNMP checks (otherwise the net-snmp CLI tools are used)"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "phpstan/phpstan": "^2.1"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "InfraPilot\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "lint": "find src bin public views tests -name '*.php' -print0 | xargs -0 -n1 php -l"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {}
+    },
+    "minimum-stability": "stable"
+}
