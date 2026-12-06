@@ -1,0 +1,31 @@
+name: Bug report
+description: Something isn't working as documented
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! **Do not include passwords, tokens, real IP addresses or company data.** Security issues: use private reporting (see SECURITY.md)."
+  - type: input
+    id: version
+    attributes: { label: InfraPilot version, placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation method
+      options: [Docker Compose, Linux + Apache, Linux + Nginx, Windows, Other]
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: "PHP / database versions", placeholder: "PHP 8.3, MariaDB 11.4" }
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Include the steps to reproduce. }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect? }
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes: { label: Relevant log output, description: "storage/logs/php-error.log, monitor output, browser console", render: shell }

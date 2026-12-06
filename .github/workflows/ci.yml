@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (PHP, shell, PowerShell)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: none
+      - name: PHP syntax check
+        run: find src bin public views tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: ShellCheck Linux agent
+        run: shellcheck -S warning agents/linux/infrapilot-agent.sh
+      - name: PSScriptAnalyzer Windows agent
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $r = Invoke-ScriptAnalyzer -Path agents/windows/InfraPilot-Agent.ps1 -Severity Error
+          $r | Format-Table -AutoSize
+          if ($r) { exit 1 }
+
+  test:
+    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+        db: ['mariadb:11', 'mysql:8.0']
+        exclude:
+          - php: '8.2'
+            db: 'mysql:8.0'
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: infrapilot_test
+          MYSQL_USER: infrapilot
+          MYSQL_PASSWORD: ci-password
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: infrapilot_test
+          MARIADB_USER: infrapilot
+          MARIADB_PASSWORD: ci-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot || healthcheck.sh --connect"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      TEST_DB_HOST: 127.0.0.1
+      TEST_DB_PORT: '3306'
+      TEST_DB_NAME: infrapilot_test
+      TEST_DB_USER: infrapilot
+      TEST_DB_PASS: ci-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, curl, mbstring, openssl, zlib, snmp
+          coverage: none
+      - run: sudo apt-get install -y iputils-ping >/dev/null
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: PHPUnit
+        run: vendor/bin/phpunit --display-skipped
+      - name: Fail if integration tests were skipped
+        run: vendor/bin/phpunit --testsuite integration --fail-on-skipped
+
+  static-analysis:
+    name: PHPStan & dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Composer audit
+        run: composer audit --no-interaction
+
+  docker:
+    name: Docker build & smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start stack
+        run: |
+          cat > .env <<'ENV'
+          DB_PASS=ci-db-password-123
+          DB_ROOT_PASS=ci-root-password-456
+          INFRAPILOT_ADMIN_EMAIL=admin@example.com
+          INFRAPILOT_ADMIN_PASSWORD=CiAdminPassword1
+          ENV
+          docker compose up -d --build
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8080/health | grep -q '"installed": true'; then echo healthy; exit 0; fi
+            sleep 3
+          done
+          docker compose logs; exit 1
+      - name: Smoke checks
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/install)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/devices)" = 401
+      - if: always()
+        run: docker compose down -v

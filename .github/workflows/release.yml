@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release archive
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          git archive --format=tar --prefix="infrapilot-${VERSION}/" HEAD | tar -x
+          rm -rf "infrapilot-${VERSION}/tests" "infrapilot-${VERSION}/.github" "infrapilot-${VERSION}/site" "infrapilot-${VERSION}/screenshots"
+          zip -qr "infrapilot-${VERSION}.zip" "infrapilot-${VERSION}"
+          tar -czf "infrapilot-${VERSION}.tar.gz" "infrapilot-${VERSION}"
+          sha256sum infrapilot-${VERSION}.zip infrapilot-${VERSION}.tar.gz > SHA256SUMS.txt
+      - name: Extract release notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" infrapilot-${VERSION}.zip infrapilot-${VERSION}.tar.gz SHA256SUMS.txt --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --title "InfraPilot ${VERSION}" --notes-file notes.md \
+              infrapilot-${VERSION}.zip infrapilot-${VERSION}.tar.gz SHA256SUMS.txt
+          fi
