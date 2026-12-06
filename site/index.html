@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfraPilot — open-source, self-hosted IT infrastructure monitoring</title>
+<meta name="description" content="InfraPilot is a free, MIT-licensed, self-hosted IT infrastructure monitoring platform built with PHP and MySQL. Monitor servers, network devices, storage, websites and backups from one dashboard.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0a0f1a;--bg2:#0e1524;--panel:#121a2b;--line:#222d44;--text:#e6ebf5;--text2:#a6b1c7;--muted:#6f7c96;--accent:#38e0a5;--accent2:#2bb8ff;--warn:#ffb547;--down:#ff5d6c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+code,pre{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.55}pre code{background:none;border:0;padding:0}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(10,15,26,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:750;font-size:18px;letter-spacing:-.02em}.logo:hover{text-decoration:none}.logo img{width:30px;height:30px}
+nav.links{display:flex;gap:18px;margin-left:auto;font-size:14.5px;flex-wrap:wrap}nav.links a{color:var(--text2)}nav.links a:hover{color:var(--text);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;background:var(--accent);color:#04140e;font-weight:700}.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.hero{padding:84px 0 40px;text-align:center;background:radial-gradient(900px 420px at 50% -10%,rgba(56,224,165,.16),transparent),radial-gradient(700px 400px at 90% 30%,rgba(43,184,255,.1),transparent)}
+.hero .tag{display:inline-block;font-size:13px;color:var(--accent);border:1px solid rgba(56,224,165,.35);padding:4px 12px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:0 0 18px;letter-spacing:-.035em}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:19px;color:var(--text2);max-width:720px;margin:0 auto 28px}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero .shot{margin:48px auto 0;max-width:1100px;border-radius:16px;border:1px solid var(--line);box-shadow:0 40px 120px -40px rgba(56,224,165,.25),0 30px 60px -30px rgba(0,0,0,.8);overflow:hidden}
+.hero .shot img{display:block;width:100%}
+.facts{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px}.facts b{color:var(--text)}
+section{padding:72px 0;border-top:1px solid var(--line)}
+section h2{font-size:32px;letter-spacing:-.025em;margin:0 0 10px}section .sub{color:var(--text2);margin:0 0 34px;max-width:760px}
+.grid{display:grid;gap:18px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{margin:0 0 8px;font-size:17px}.card p,.card li{color:var(--text2);font-size:15px;margin:0}.card ul{margin:0;padding-left:18px}
+.card .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(56,224,165,.12);color:var(--accent);margin-bottom:14px;font-weight:800}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.gallery figure{margin:0}.gallery img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}.gallery figcaption{color:var(--muted);font-size:13.5px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.07em}td{color:var(--text2)}td:first-child{color:var(--text);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{background:var(--panel);border:1px solid var(--line);color:var(--text2);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:14px}.tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pane{display:none}.pane.on{display:block}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:650}details p{color:var(--text2);margin:10px 0 0}
+.note{border-left:3px solid var(--warn);background:rgba(255,181,71,.07);padding:12px 16px;border-radius:0 10px 10px 0;color:var(--text2);font-size:15px}
+.arch{font-size:13px;line-height:1.5}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:14px}footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.g3,.g2,.gallery{grid-template-columns:1fr}nav.links{display:none}.hero{padding-top:56px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><img src="favicon.svg" alt="">InfraPilot</a>
+  <nav class="links">
+    <a href="#features">Features</a><a href="#install">Install</a><a href="#agents">Agents</a><a href="#api">API</a>
+    <a href="#security">Security</a><a href="#architecture">Architecture</a><a href="#faq">FAQ</a>
+    <a href="https://github.com/aakashsingh2211/infrapilot">GitHub</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="tag">v1.0.0 · MIT licensed · self-hosted</span>
+  <h1>Your Infrastructure.<br><span>One Dashboard. Complete Visibility.</span></h1>
+  <p class="lead">InfraPilot is a free, open-source monitoring platform for IT teams, SMBs and MSPs. Watch servers, network gear, storage, websites and backups — and get alerted before users notice.</p>
+  <div class="cta">
+    <a class="btn" href="#install">Get started in 2 minutes</a>
+    <a class="btn ghost" href="https://github.com/aakashsingh2211/infrapilot">View on GitHub</a>
+  </div>
+  <div class="facts"><span><b>PHP 8.2+</b> &amp; MySQL / MariaDB</span><span><b>0</b> runtime dependencies</span><span><b>Docker</b> or classic LAMP/LEMP</span><span><b>Linux &amp; Windows</b> agents</span></div>
+  <div class="shot"><img src="screenshots/dashboard.png" alt="InfraPilot dashboard showing fleet health, availability charts, incidents and storage" loading="eager"></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>Everything a small IT team needs to see</h2>
+  <p class="sub">Built from the day-to-day of running infrastructure: know what is down, what is about to fill up, and whether last night's backup actually ran.</p>
+  <div class="grid g3">
+    <div class="card"><div class="ic">◎</div><h3>Network monitoring</h3><p>ICMP ping with packet loss &amp; latency, TCP ports, HTTP/HTTPS with status, keyword and TLS-expiry checks, DNS against any resolver.</p></div>
+    <div class="card"><div class="ic">▤</div><h3>Server agents</h3><p>Readable bash and PowerShell agents report CPU, memory, disks, uptime and OS facts every minute. No inbound ports needed.</p></div>
+    <div class="card"><div class="ic">◍</div><h3>Storage &amp; backups</h3><p>Disk thresholds, NAS volumes over SNMP (beta), and backup-job reporting with failed and overdue alerts.</p></div>
+    <div class="card"><div class="ic">!</div><h3>Smart alerting</h3><p>Failure thresholds, de-duplication, acknowledge/resolve, automatic recovery and escalation when nobody responds.</p></div>
+    <div class="card"><div class="ic">✉</div><h3>Notifications</h3><p>Built-in SMTP client (STARTTLS/SSL), optional Telegram, templates and per-severity routing rules.</p></div>
+    <div class="card"><div class="ic">▦</div><h3>Reports</h3><p>Daily summary by e-mail, weekly availability, device uptime, critical incidents and disk utilisation — CSV or print-to-PDF.</p></div>
+    <div class="card"><div class="ic">⚿</div><h3>Roles &amp; audit</h3><p>Administrator, IT Operator and Read-only roles, login history, audit log, account lockout and personal API tokens.</p></div>
+    <div class="card"><div class="ic">⇄</div><h3>REST API</h3><p>Token-authenticated, rate-limited API for status, devices, alerts and custom agents or integrations.</p></div>
+    <div class="card"><div class="ic">☾</div><h3>Polished UI</h3><p>Dark and light themes, responsive down to phones, live charts, search and filters, CSV bulk import/export.</p></div>
+  </div>
+</div></section>
+
+<section id="screenshots"><div class="wrap">
+  <h2>Screenshots</h2>
+  <p class="sub">Captured from the real application running synthetic demo data (fictional names, RFC 5737 IP addresses).</p>
+  <div class="gallery">
+    <figure><img src="screenshots/device-detail.png" alt="Device detail page" loading="lazy"><figcaption>Device detail — checks, agent metrics, storage, alert history</figcaption></figure>
+    <figure><img src="screenshots/devices.png" alt="Device list" loading="lazy"><figcaption>Device inventory with status, filters and CSV import</figcaption></figure>
+    <figure><img src="screenshots/alerts.png" alt="Alerts" loading="lazy"><figcaption>Alerts with acknowledge / resolve</figcaption></figure>
+    <figure><img src="screenshots/report-availability.png" alt="Availability report" loading="lazy"><figcaption>Availability report</figcaption></figure>
+    <figure><img src="screenshots/dashboard-light.png" alt="Light theme" loading="lazy"><figcaption>Light theme</figcaption></figure>
+    <figure><img src="screenshots/settings-notifications.png" alt="Notification rules" loading="lazy"><figcaption>Notification rules with escalation</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Installation</h2>
+  <p class="sub">Choose Docker for the fastest start, or install on any PHP + MySQL server. A setup wizard checks your server, creates the database and your administrator, then locks itself.</p>
+  <div class="tabs" role="tablist"><button class="on" data-pane="p-docker">Docker Compose</button><button data-pane="p-linux">Linux (Apache / Nginx)</button><button data-pane="p-win">Windows</button></div>
+  <div class="pane on" id="p-docker">
+<pre><code>git clone https://github.com/aakashsingh2211/infrapilot.git
+cd infrapilot
+cp .env.example .env        # set DB_PASS and DB_ROOT_PASS
+docker compose up -d
+# open http://localhost:8080 and finish the setup wizard
+docker compose exec app php bin/seed-demo.php   # optional: synthetic demo data</code></pre>
+  </div>
+  <div class="pane" id="p-linux">
+<pre><code>sudo apt install -y php8.3-fpm php8.3-mysql php8.3-curl php8.3-mbstring php8.3-snmp mariadb-server nginx iputils-ping
+sudo git clone https://github.com/aakashsingh2211/infrapilot.git /var/www/infrapilot
+cd /var/www/infrapilot && sudo chown -R www-data:www-data storage && sudo chown www-data .
+sudo mysql -e "CREATE DATABASE infrapilot CHARACTER SET utf8mb4; CREATE USER 'infrapilot'@'localhost' IDENTIFIED BY 'long-random-password'; GRANT ALL ON infrapilot.* TO 'infrapilot'@'localhost';"
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/infrapilot   # document root = /var/www/infrapilot/public
+sudo cp deploy/crontab.example /etc/cron.d/infrapilot             # runs the monitoring engine every minute</code></pre>
+  </div>
+  <div class="pane" id="p-win">
+    <p class="note">Recommended: run the Docker Compose stack with Docker Desktop. Native PHP + IIS/Apache works too (Task Scheduler runs <code>php bin\monitor.php</code> every minute) — see the <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/installation.md#windows">Windows guide</a>.</p>
+  </div>
+  <p>Full guides: <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/installation.md">installation</a> · <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/configuration.md">configuration</a> · <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/operations.md">upgrade, backup &amp; uninstall</a> · <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/troubleshooting.md">troubleshooting</a></p>
+</div></section>
+
+<section id="configuration"><div class="wrap">
+  <h2>Configuration</h2>
+  <p class="sub">Infrastructure settings live in <code>.env</code> (outside the web root); everything else is edited in the Settings page by administrators.</p>
+  <table>
+    <tr><th>Where</th><th>What</th></tr>
+    <tr><td>.env</td><td>APP_URL, APP_KEY (encrypts stored secrets), DB_* connection, APP_DEBUG, TRUST_PROXY, BACKUP_DIR</td></tr>
+    <tr><td>Settings → Monitoring</td><td>Default interval, failures before alerting, agent offline threshold, slow-HTTP threshold</td></tr>
+    <tr><td>Settings → Thresholds</td><td>CPU, memory and disk warning/critical percentages</td></tr>
+    <tr><td>Settings → Email &amp; Telegram</td><td>SMTP server, encrypted credentials, templates, daily summary recipients, test e-mail</td></tr>
+    <tr><td>Settings → Notification rules</td><td>Recipients, minimum severity, recovery notices, escalation delay and contacts</td></tr>
+    <tr><td>Settings → Data &amp; backups</td><td>Retention windows, backups to keep, purge now</td></tr>
+  </table>
+</div></section>
+
+<section id="agents"><div class="wrap">
+  <h2>Monitoring agents</h2>
+  <p class="sub">Generate a per-device token in the UI, then install. Tokens are stored only as SHA-256 hashes and can be revoked at any time.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Linux</h3>
+<pre><code>sudo ./infrapilot-agent.sh install \
+  --server https://infrapilot.example.com \
+  --token ipa_xxxxxxxx
+# backups:  infrapilot-agent.sh backup --job "Nightly" --status success</code></pre></div>
+    <div class="card"><h3>Windows (elevated PowerShell)</h3>
+<pre><code>.\InfraPilot-Agent.ps1 -Install `
+  -Server "https://infrapilot.example.com" `
+  -Token "ipa_xxxxxxxx"
+# backups:  -Backup -Job "Nightly" -Status success</code></pre></div>
+  </div>
+  <p><a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/agents.md">Agent documentation →</a></p>
+</div></section>
+
+<section id="api"><div class="wrap">
+  <h2>REST API</h2>
+  <p class="sub">Create a personal token under <em>My account</em>. Tokens inherit your role and are rate limited.</p>
+<pre><code>curl -H "Authorization: Bearer ipk_…" https://infrapilot.example.com/api/v1/status
+curl -H "Authorization: Bearer ipk_…" https://infrapilot.example.com/api/v1/alerts?status=active
+curl -X POST -H "Authorization: Bearer ipk_…" -H "Content-Type: application/json" \
+     -d '{"name":"SW-CORE-02","ip_address":"192.0.2.3","device_type":"switch","ping":"1"}' \
+     https://infrapilot.example.com/api/v1/devices</code></pre>
+  <table>
+    <tr><th>Endpoint</th><th>Description</th></tr>
+    <tr><td>GET /api/v1/status</td><td>Fleet counts, 24 h availability, open alerts</td></tr>
+    <tr><td>GET /api/v1/devices[/{id}]</td><td>Devices, or one device with checks, latest metrics and disks</td></tr>
+    <tr><td>POST /api/v1/devices</td><td>Create a device (operator/admin)</td></tr>
+    <tr><td>GET /api/v1/alerts</td><td>Alerts by status</td></tr>
+    <tr><td>POST /api/v1/alerts/{id}/ack</td><td>Acknowledge an alert</td></tr>
+    <tr><td>POST /api/v1/agent/report · /agent/backup</td><td>Agent ingestion (agent token)</td></tr>
+    <tr><td>GET /health</td><td>Unauthenticated health check for load balancers</td></tr>
+  </table>
+  <p><a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/api.md">Full API reference →</a></p>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>Security</h2>
+  <p class="sub">A monitoring system knows your whole network, so it has to be hard to abuse.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Application</h3><ul><li>bcrypt passwords, lockout, rate limits</li><li>CSRF tokens on every form</li><li>Prepared statements only</li><li>Strict CSP, no inline scripts</li></ul></div>
+    <div class="card"><h3>Secrets</h3><ul><li><code>.env</code> outside the web root, mode 0600</li><li>SMTP / Telegram secrets AES-256-GCM encrypted</li><li>API &amp; agent tokens stored as hashes</li></ul></div>
+    <div class="card"><h3>Operations</h3><ul><li>Role-based access, audit log, login history</li><li>Self-locking installer</li><li>Validated, escaped shell arguments for ping/SNMP</li></ul></div>
+  </div>
+  <p><a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/security.md">Security architecture &amp; operator checklist →</a> · <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/SECURITY.md">Report a vulnerability</a></p>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <h2>Architecture</h2>
+  <p class="sub">Plain PHP with no framework and no runtime dependencies — easy to audit, easy to run anywhere.</p>
+<pre class="arch"><code>Browser ─┐
+Agents ──┼─► public/index.php ─► Router (auth · RBAC · CSRF · rate limits) ─► Controllers ─► Views
+API ─────┘                                   │
+                                Services · Monitoring · Alerts ─────► MySQL / MariaDB
+                                             ▲
+cron / systemd / Docker ─► bin/monitor.php ─ CheckRunner ─► AlertEngine ─► Notifier ─► SMTP / Telegram</code></pre>
+  <p><a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/architecture.md">Architecture &amp; data model →</a></p>
+</div></section>
+
+<section id="troubleshooting"><div class="wrap">
+  <h2>Troubleshooting</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Checks never run</h3><p>The scheduler isn't running. Run <code>php bin/monitor.php</code> manually, then check cron / systemd, or <code>docker compose logs scheduler</code>.</p></div>
+    <div class="card"><h3>Agents get 401 behind Apache</h3><p>The Authorization header is stripped — use the shipped <code>public/.htaccess</code>.</p></div>
+    <div class="card"><h3>No e-mails</h3><p>Settings → Email → Send test email shows the exact SMTP error. 587 = STARTTLS, 465 = SSL.</p></div>
+    <div class="card"><h3>Locked out</h3><p><code>php bin/reset-password.php --email=you@example.com</code> resets the password and clears the lockout.</p></div>
+  </div>
+  <p><a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/troubleshooting.md">All troubleshooting tips →</a></p>
+</div></section>
+
+<section id="contribute"><div class="wrap">
+  <h2>Contribute &amp; roadmap</h2>
+  <p class="sub">InfraPilot is a young project — real-world testing and contributions make the biggest difference right now.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Help wanted</h3><ul><li>Test SNMP storage checks on your NAS or switch</li><li>Try the Windows agent installer on Windows Server</li><li>Verify Telegram notifications</li><li>Pick a <a href="https://github.com/aakashsingh2211/infrapilot/labels/good%20first%20issue">good first issue</a></li></ul></div>
+    <div class="card"><h3>Next up</h3><ul><li>Maintenance windows · webhooks, Slack &amp; Teams</li><li>Web-based discovery · per-device thresholds</li><li>TOTP MFA · SNMP v3 · interface traffic</li><li>Multi-tenant mode for MSPs</li></ul></div>
+  </div>
+  <p><a href="https://github.com/aakashsingh2211/infrapilot/blob/main/CONTRIBUTING.md">Contribution guide</a> · <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/docs/roadmap.md">Roadmap</a></p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>FAQ</h2>
+  <details><summary>Is InfraPilot really free?</summary><p>Yes. It is MIT licensed — use it commercially, modify it, host it for clients. There is no paid edition.</p></details>
+  <details><summary>How many devices can it handle?</summary><p>It is designed for small and medium environments (tens to a few hundred devices) on modest hardware. Checks run sequentially per cycle with short timeouts; very large networks should use longer intervals or several instances. Performance reports are welcome.</p></details>
+  <details><summary>Does it need internet access or a cloud account?</summary><p>No. Everything runs on your server. Outbound access is only needed for checks you configure, e-mail and optional Telegram.</p></details>
+  <details><summary>Do monitored servers need open ports?</summary><p>No. Agents push metrics outbound over HTTPS. Only checks you add (ping, TCP, HTTP, DNS, SNMP) probe your devices.</p></details>
+  <details><summary>Is SNMP production-ready?</summary><p>SNMP v2c checks are marked beta: the parsing is tested, but they haven't been verified against a wide range of real devices yet.</p></details>
+  <details><summary>Can I use it as an MSP for several customers?</summary><p>Today you can separate customers with groups and tags, or run one instance per customer. True multi-tenant mode is on the roadmap.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <span>InfraPilot · MIT License · © 2026 The InfraPilot Authors</span>
+  <span><a href="https://github.com/aakashsingh2211/infrapilot">GitHub</a> · <a href="https://github.com/aakashsingh2211/infrapilot/releases">Releases</a> · <a href="https://github.com/aakashsingh2211/infrapilot/blob/main/CHANGELOG.md">Changelog</a></span>
+</div></footer>
+<script>
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});
+  document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');document.getElementById(b.dataset.pane).classList.add('on');});});
+</script>
+</body>
+</html>
